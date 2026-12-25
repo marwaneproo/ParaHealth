@@ -14,9 +14,9 @@ Application web complète développée en **ASP.NET Core MVC (.NET 10)**, **Enti
 
 ## Démarrage rapide (2 étapes)
 
-> **Bonne nouvelle** : L'application crée automatiquement le schéma SQL Server (`EnsureCreatedAsync`) et initialise les données de démonstration au premier lancement (`DbInitializer.InitializeAsync`).
+> **voila ** : L'application crée automatiquement le schéma SQL Server (`EnsureCreatedAsync`) et initialise les données de démonstration au premier lancement (`DbInitializer.InitializeAsync`).
 
-### Option A — Depuis Visual Studio
+### Option A - Depuis Visual Studio
 1. Ouvrez `ParapharmacieApp.sln`.
 2. Appuyez sur **F5** (ou **Ctrl+F5**) pour lancer l'application. La base de données `ParapharmacieDb` sera créée et peuplée automatiquement.
 
@@ -25,7 +25,7 @@ Application web complète développée en **ASP.NET Core MVC (.NET 10)**, **Enti
 cd src/ParapharmacieApp
 dotnet run
 ```
-*(Optionnel — si vous préférez gérer les évolutions via EF Core Migrations sur votre poste : remplacez `EnsureCreatedAsync()` par `MigrateAsync()` dans `Data/DbInitializer.cs`, puis exécutez `dotnet ef migrations add InitialCreate` et `dotnet ef database update`.)*
+*(Optionnel - si vous préférez gérer les évolutions via EF Core Migrations sur votre poste : remplacez `EnsureCreatedAsync()` par `MigrateAsync()` dans `Data/DbInitializer.cs`, puis exécutez `dotnet ef migrations add InitialCreate` et `dotnet ef database update`.)*
 
 Accédez ensuite à : `http://localhost:5210` (ou `https://localhost:7210`).
 
