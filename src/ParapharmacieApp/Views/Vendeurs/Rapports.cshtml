@@ -1,0 +1,77 @@
+@model RapportVentesViewModel
+@{
+    ViewData["Title"] = "Rapports & Statistiques de ventes";
+}
+
+<div class="card-modern p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Date de début</label>
+            <input type="date" name="dateDebut" value="@Model.DateDebut.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Date de fin</label>
+            <input type="date" name="dateFin" value="@Model.DateFin.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-teal w-100"><i class="bi bi-funnel me-1"></i> Générer le rapport</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Chiffre d'affaires TTC</div><div class="kpi-value text-teal">@Model.TotalCA.ToString("N2") DH</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Total des remises</div><div class="kpi-value text-danger">@Model.TotalRemises.ToString("N2") DH</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Ventes validées</div><div class="kpi-value text-success">@Model.TotalVentesValidees</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Annulations / Retours</div><div class="kpi-value text-warning">@Model.TotalVentesAnnulees</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-modern p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-trophy text-teal me-2"></i>Produits les plus rentables</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Produit</th><th class="text-center">Qté</th><th class="text-end">CA (DH)</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.TopProduits)
+                        {
+                            <tr>
+                                <td class="small">@p.NomProduit</td>
+                                <td class="text-center"><span class="badge badge-soft-info">@p.QuantiteVendue</span></td>
+                                <td class="text-end fw-semibold">@p.ChiffreAffaires.ToString("N2")</td>
+                            </tr>
+                        }
+                        @if (!Model.TopProduits.Any())
+                        {
+                            <tr><td colspan="3" class="text-center text-muted py-3">Aucune donnée sur cette période.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-modern p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-list-ul text-teal me-2"></i>Détail des transactions (@Model.Ventes.Count)</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead><tr><th>Facture</th><th>Date</th><th>Vendeur</th><th class="text-end">Total TTC</th><th class="text-center">Statut</th></tr></thead>
+                    <tbody>
+                        @foreach (var v in Model.Ventes)
+                        {
+                            <tr>
+                                <td class="fw-semibold"><a asp-controller="Ventes" asp-action="Details" asp-route-id="@v.Id" class="text-decoration-none">@(v.Facture?.NumeroFacture ?? $"#{v.Id}")</a></td>
+                                <td class="small text-muted">@v.DateVente.ToString("dd/MM/yyyy")</td>
+                                <td class="small">@(v.Vendeur?.NomComplet ?? "-")</td>
+                                <td class="text-end fw-semibold">@v.MontantTotal.ToString("N2") DH</td>
+                                <td class="text-center"><span class="badge @(v.Statut == StatutVente.Validee ? "badge-soft-success" : "badge-soft-warning")">@v.Statut</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

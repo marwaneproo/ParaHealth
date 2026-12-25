@@ -1,0 +1,115 @@
+@model Vente
+@{
+    ViewData["Title"] = $"Détails de la vente #{Model.Id}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Retour à la liste</a>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.Facture != null)
+        {
+            <a asp-action="FacturePdf" asp-route-id="@Model.Id" class="btn btn-teal">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Télécharger Facture PDF
+            </a>
+        }
+        @if (Model.Statut == StatutVente.Validee)
+        {
+            <form asp-action="Retourner" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Confirmer le retour de cette vente (réintégration stock + avoir) ?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-warning"><i class="bi bi-arrow-return-left me-1"></i> Retour (Avoir)</button>
+            </form>
+            <form asp-action="Annuler" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Confirmer l’annulation définitive de cette vente ?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i> Annuler</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-modern p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Facture @(Model.Facture?.NumeroFacture ?? $"#{Model.Id}")</h4>
+                    <div class="text-muted small">Date : @Model.DateVente.ToString("dd/MM/yyyy HH:mm") &bull; Vendeur : @(Model.Vendeur?.NomComplet ?? "-")</div>
+                </div>
+                @if (Model.Statut == StatutVente.Validee)
+                {
+                    <span class="badge badge-soft-success fs-6">Validée</span>
+                }
+                else if (Model.Statut == StatutVente.Annulee)
+                {
+                    <span class="badge badge-soft-danger fs-6">Annulée (Avoir)</span>
+                }
+                else
+                {
+                    <span class="badge badge-soft-warning fs-6">Retournée (Avoir)</span>
+                }
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th class="text-center">Qté</th>
+                            <th class="text-end">P.U. (DH)</th>
+                            <th class="text-end">Remise</th>
+                            <th class="text-end">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in Model.LignesVente)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@(l.Produit?.Nom ?? "-")</div>
+                                    <div class="small text-muted">Réf : @(l.Produit?.Reference ?? "-")</div>
+                                </td>
+                                <td class="text-center">@l.Quantite</td>
+                                <td class="text-end">@l.PrixUnitaire.ToString("N2") DH</td>
+                                <td class="text-end text-danger">@(l.RemisePourcentage > 0 ? $"{l.RemisePourcentage:0.##} %" : "-")</td>
+                                <td class="text-end fw-semibold">@l.CalculerSousTotal().ToString("N2") DH</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-modern p-4 mb-3">
+            <h6 class="fw-bold text-uppercase text-muted small mb-2">Client</h6>
+            @if (Model.Client != null)
+            {
+                <div class="fw-bold">@Model.Client.NomComplet</div>
+                <div class="small text-muted">@Model.Client.Email</div>
+                <div class="small text-muted">@Model.Client.Telephone</div>
+                <div class="small text-muted mt-1">@Model.Client.Adresse</div>
+            }
+            else
+            {
+                <div class="text-muted">Client de passage</div>
+            }
+        </div>
+
+        <div class="card-modern p-4">
+            <h6 class="fw-bold text-uppercase text-muted small mb-3">Récapitulatif financier</h6>
+            <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Montant brut :</span><span>@Model.MontantBrut.ToString("N2") DH</span></div>
+            <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Remise totale :</span><span class="text-danger">-@Model.RemiseTotale.ToString("N2") DH</span></div>
+            @if (Model.Facture != null)
+            {
+                <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Montant HT :</span><span>@Model.Facture.MontantHT.ToString("N2") DH</span></div>
+                <div class="d-flex justify-content-between small mb-1"><span class="text-muted">TVA (20%) :</span><span>@Model.Facture.TVA.ToString("N2") DH</span></div>
+                <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Mode de paiement :</span><span>@Model.Facture.ModePaiement</span></div>
+            }
+            <hr />
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold">TOTAL TTC :</span>
+                <span class="fs-4 fw-bold text-teal">@Model.MontantTotal.ToString("N2") DH</span>
+            </div>
+        </div>
+    </div>
+</div>

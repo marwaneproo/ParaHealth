@@ -1,0 +1,183 @@
+@model VenteCreateViewModel
+@{
+    ViewData["Title"] = "Enregistrer une vente";
+    var clients = ViewBag.Clients as List<ClientInterne> ?? new();
+    var produits = ViewBag.Produits as List<Produit> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">Sélectionnez les produits, appliquez d'éventuelles remises et générez la facture PDF automatiquement.</p>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Historique</a>
+</div>
+
+<form asp-action="Create" method="post" id="venteForm">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-modern p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-basket2 text-teal me-2"></i>Articles vendus</h5>
+                    <button type="button" class="btn btn-sm btn-outline-teal" id="addLineBtn">
+                        <i class="bi bi-plus-lg me-1"></i> Ajouter une ligne
+                    </button>
+                </div>
+
+                <div id="lignesContainer">
+                    <div class="row g-2 align-items-end mb-2 ligne-item">
+                        <div class="col-md-5">
+                            <label class="form-label small text-muted">Produit</label>
+                            <select name="Lignes[0].ProduitId" class="form-select produit-select" required>
+                                <option value="" data-prix="0" data-stock="0">-- Choisir un produit --</option>
+                                @foreach (var p in produits)
+                                {
+                                    <option value="@p.Id" data-prix="@p.PrixVente.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@p.QuantiteStock">
+                                        @p.Nom (@p.PrixVente.ToString("N2") DH | Stock: @p.QuantiteStock)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted">Qté</label>
+                            <input type="number" name="Lignes[0].Quantite" value="1" min="1" class="form-control qte-input" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted">Remise (%)</label>
+                            <input type="number" name="Lignes[0].RemisePourcentage" value="0" min="0" max="100" step="0.5" class="form-control remise-input" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted">Sous-total</label>
+                            <input type="text" class="form-control bg-light fw-semibold subtotal-display" value="0.00 DH" readonly />
+                        </div>
+                        <div class="col-md-1 text-end">
+                            <button type="button" class="btn btn-outline-danger btn-sm remove-line" title="Retirer"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-cash-coin text-teal me-2"></i>Paiement &amp; Client</h5>
+
+                <div class="mb-3">
+                    <label asp-for="ClientId" class="form-label fw-semibold small"></label>
+                    <select asp-for="ClientId" class="form-select">
+                        <option value="">Client de passage (anonyme)</option>
+                        @foreach (var c in clients)
+                        {
+                            <option value="@c.Id">@c.NomComplet (@c.PointsFidelite pts)</option>
+                        }
+                    </select>
+                    <div class="form-text">1 point fidélité offert par tranche de 10 DH TTC.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ModePaiement" class="form-label fw-semibold small"></label>
+                    <select asp-for="ModePaiement" class="form-select">
+                        <option value="Espèces">Espèces</option>
+                        <option value="Carte bancaire">Carte bancaire</option>
+                        <option value="Chèque">Chèque</option>
+                        <option value="Virement">Virement</option>
+                    </select>
+                </div>
+
+                <div class="bg-light rounded-3 p-3 mb-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Montant brut :</span>
+                        <span id="totalBrut">0.00 DH</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Remise totale :</span>
+                        <span class="text-danger" id="totalRemise">-0.00 DH</span>
+                    </div>
+                    <hr class="my-2" />
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">TOTAL TTC :</span>
+                        <span class="fs-4 fw-bold text-teal" id="totalNet">0.00 DH</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold">
+                    <i class="bi bi-check-circle me-1"></i> Valider &amp; Générer Facture PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+    const produitsOptionsHtml = `@Html.Raw(string.Join("", produits.Select(p => $"<option value=\"{p.Id}\" data-prix=\"{p.PrixVente.ToString(System.Globalization.CultureInfo.InvariantCulture)}\" data-stock=\"{p.QuantiteStock}\">{System.Net.WebUtility.HtmlEncode(p.Nom)} ({p.PrixVente:N2} DH | Stock: {p.QuantiteStock})</option>")))`;
+
+    function reindexLines() {
+        document.querySelectorAll('.ligne-item').forEach((row, idx) => {
+            row.querySelector('.produit-select').name = `Lignes[${idx}].ProduitId`;
+            row.querySelector('.qte-input').name = `Lignes[${idx}].Quantite`;
+            row.querySelector('.remise-input').name = `Lignes[${idx}].RemisePourcentage`;
+        });
+    }
+
+    function recalc() {
+        let totalBrut = 0;
+        let totalNet = 0;
+        document.querySelectorAll('.ligne-item').forEach(row => {
+            const sel = row.querySelector('.produit-select');
+            const opt = sel.options[sel.selectedIndex];
+            const prix = parseFloat(opt?.dataset?.prix || '0');
+            const qte = parseInt(row.querySelector('.qte-input').value || '0');
+            const remise = Math.min(100, Math.max(0, parseFloat(row.querySelector('.remise-input').value || '0')));
+
+            const brut = prix * qte;
+            const net = brut * (1 - remise / 100);
+            totalBrut += brut;
+            totalNet += net;
+            row.querySelector('.subtotal-display').value = net.toFixed(2) + ' DH';
+        });
+        document.getElementById('totalBrut').textContent = totalBrut.toFixed(2) + ' DH';
+        document.getElementById('totalRemise').textContent = '-' + (totalBrut - totalNet).toFixed(2) + ' DH';
+        document.getElementById('totalNet').textContent = totalNet.toFixed(2) + ' DH';
+    }
+
+    document.getElementById('addLineBtn').addEventListener('click', () => {
+        const container = document.getElementById('lignesContainer');
+        const idx = container.querySelectorAll('.ligne-item').length;
+        const div = document.createElement('div');
+        div.className = 'row g-2 align-items-end mb-2 ligne-item';
+        div.innerHTML = `
+            <div class="col-md-5">
+                <select name="Lignes[${idx}].ProduitId" class="form-select produit-select" required>
+                    <option value="" data-prix="0" data-stock="0">-- Choisir un produit --</option>
+                    ${produitsOptionsHtml}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="Lignes[${idx}].Quantite" value="1" min="1" class="form-control qte-input" required />
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="Lignes[${idx}].RemisePourcentage" value="0" min="0" max="100" step="0.5" class="form-control remise-input" />
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="form-control bg-light fw-semibold subtotal-display" value="0.00 DH" readonly />
+            </div>
+            <div class="col-md-1 text-end">
+                <button type="button" class="btn btn-outline-danger btn-sm remove-line" title="Retirer"><i class="bi bi-trash"></i></button>
+            </div>`;
+        container.appendChild(div);
+        recalc();
+    });
+
+    document.getElementById('lignesContainer').addEventListener('input', recalc);
+    document.getElementById('lignesContainer').addEventListener('change', recalc);
+    document.getElementById('lignesContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-line');
+        if (btn && document.querySelectorAll('.ligne-item').length > 1) {
+            btn.closest('.ligne-item').remove();
+            reindexLines();
+            recalc();
+        }
+    });
+</script>
+}

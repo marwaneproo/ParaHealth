@@ -1,0 +1,52 @@
+@model Produit
+@{
+    ViewData["Title"] = Model.Nom;
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Retour au catalogue</a>
+</div>
+
+<div class="card-modern p-4 p-md-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-4 text-center">
+            <div class="rounded-4 d-flex align-items-center justify-content-center mx-auto" style="height:220px;background:var(--teal-soft);">
+                <i class="bi bi-capsule-pill text-teal" style="font-size:4.5rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <span class="badge badge-soft-info mb-2">@(Model.Categorie?.Libelle ?? "-")</span>
+            <h2 class="fw-bold mb-2">@Model.Nom</h2>
+            <p class="text-muted">@Model.Description</p>
+
+            <div class="fs-2 fw-bold text-teal mb-3">@Model.PrixVente.ToString("N2") DH</div>
+
+            <div class="row g-2 small mb-4">
+                <div class="col-sm-4">
+                    <div class="p-2 bg-light rounded">
+                        <div class="text-muted">Référence</div>
+                        <div class="fw-semibold">@Model.Reference</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="p-2 bg-light rounded">
+                        <div class="text-muted">Disponibilité</div>
+                        <div class="fw-semibold @(Model.QuantiteStock > 0 ? "text-success" : "text-danger")">
+                            @(Model.QuantiteStock > 0 ? $"En stock ({Model.QuantiteStock})" : "Rupture de stock")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="p-2 bg-light rounded">
+                        <div class="text-muted">Expiration</div>
+                        <div class="fw-semibold">@Model.DateExpiration.ToString("dd/MM/yyyy")</div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="small text-muted mb-0">
+                <i class="bi bi-info-circle me-1"></i>Disponible en magasin. Cumulez des points de fidélité à chaque achat avec votre compte client !
+            </p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,93 @@
+@model ClientInterne
+@{
+    ViewData["Title"] = $"Client : {Model.NomComplet}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Retour</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-teal"><i class="bi bi-pencil me-1"></i> Modifier</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-modern p-4 mb-3">
+            <h4 class="fw-bold mb-1">@Model.NomComplet</h4>
+            <div class="text-muted small mb-3">Client inscrit le @Model.DateInscription.ToString("dd/MM/yyyy")</div>
+            <div class="small mb-2"><i class="bi bi-envelope me-2 text-teal"></i>@Model.Email</div>
+            <div class="small mb-2"><i class="bi bi-telephone me-2 text-teal"></i>@Model.Telephone</div>
+            <div class="small"><i class="bi bi-geo-alt me-2 text-teal"></i>@Model.Adresse</div>
+
+            <hr />
+            <div class="text-center p-3 rounded" style="background:var(--teal-soft);">
+                <div class="small text-muted">Solde fidélité</div>
+                <div class="display-6 fw-bold text-teal">@Model.PointsFidelite pts</div>
+            </div>
+
+            <form asp-action="CrediterPoints" method="post" class="mt-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label class="form-label small fw-semibold">Créditer des points bonus</label>
+                <div class="input-group input-group-sm">
+                    <input type="number" name="points" value="50" min="1" class="form-control" required />
+                    <button type="submit" class="btn btn-teal">Ajouter</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-modern p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-gift text-teal me-2"></i>Offres personnalisées (@Model.OffresFidelite.Count)</h6>
+            @foreach (var o in Model.OffresFidelite)
+            {
+                <div class="border rounded p-2 mb-2 small">
+                    <div class="fw-semibold">@o.Titre <span class="badge badge-soft-success">-@o.PourcentageRemise:0.##%</span></div>
+                    <div class="text-muted">Valable jusqu'au @o.DateFin.ToString("dd/MM/yyyy")</div>
+                </div>
+            }
+            @if (!Model.OffresFidelite.Any())
+            {
+                <p class="small text-muted mb-0">Aucune offre attribuée pour le moment.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-teal me-2"></i>Historique des achats (@Model.Ventes.Count)</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Facture</th>
+                            <th>Date</th>
+                            <th class="text-center">Articles</th>
+                            <th class="text-end">Total TTC</th>
+                            <th class="text-center">Statut</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model.Ventes.OrderByDescending(v => v.DateVente))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@(v.Facture?.NumeroFacture ?? $"#{v.Id}")</td>
+                                <td class="small text-muted">@v.DateVente.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-center">@v.LignesVente.Sum(l => l.Quantite)</td>
+                                <td class="text-end fw-semibold">@v.MontantTotal.ToString("N2") DH</td>
+                                <td class="text-center">
+                                    <span class="badge @(v.Statut == StatutVente.Validee ? "badge-soft-success" : "badge-soft-warning")">@v.Statut</span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Ventes" asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Ventes.Any())
+                        {
+                            <tr><td colspan="6" class="text-center text-muted py-4">Aucun achat enregistré.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

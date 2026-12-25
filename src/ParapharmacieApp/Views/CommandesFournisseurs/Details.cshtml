@@ -1,0 +1,66 @@
+@model CommandeFournisseur
+@{
+    ViewData["Title"] = $"Commande {Model.Reference}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Retour</a>
+    <div class="d-flex gap-2">
+        @if (Model.Statut is StatutCommandeFournisseur.EnAttente or StatutCommandeFournisseur.Partielle)
+        {
+            <a asp-action="Receptionner" asp-route-id="@Model.Id" class="btn btn-teal">
+                <i class="bi bi-box-arrow-in-down me-1"></i> Réceptionner
+            </a>
+            @if (User.IsInRole("Gerant"))
+            {
+                <form asp-action="Annuler" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Annuler cette commande ?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i> Annuler</button>
+                </form>
+            }
+        }
+    </div>
+</div>
+
+<div class="card-modern p-4">
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="small text-muted">Fournisseur</div><div class="fw-bold">@(Model.Fournisseur?.Nom ?? "-")</div></div>
+        <div class="col-md-3"><div class="small text-muted">Gérant responsable</div><div class="fw-semibold">@(Model.Gerant?.NomComplet ?? "-")</div></div>
+        <div class="col-md-2"><div class="small text-muted">Date commande</div><div>@Model.DateCommande.ToString("dd/MM/yyyy")</div></div>
+        <div class="col-md-2"><div class="small text-muted">Prévue / Réelle</div><div>@Model.DateReceptionPrevue.ToString("dd/MM/yyyy") @(Model.DateReceptionReelle.HasValue ? $"/ {Model.DateReceptionReelle:dd/MM/yyyy}" : "")</div></div>
+        <div class="col-md-2 text-md-end"><div class="small text-muted">Montant total</div><div class="fw-bold text-teal fs-5">@Model.MontantTotal.ToString("N2") DH</div></div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="text-center">Commandée</th>
+                    <th class="text-center">Reçue</th>
+                    <th class="text-end">P.U. Achat</th>
+                    <th class="text-end">Sous-total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model.LignesCommande)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@(l.Produit?.Nom ?? "-")</div>
+                            <div class="small text-muted">Réf : @(l.Produit?.Reference ?? "-")</div>
+                        </td>
+                        <td class="text-center">@l.QuantiteCommandee</td>
+                        <td class="text-center">
+                            <span class="badge @(l.QuantiteRecue >= l.QuantiteCommandee ? "badge-soft-success" : "badge-soft-warning")">
+                                @l.QuantiteRecue / @l.QuantiteCommandee
+                            </span>
+                        </td>
+                        <td class="text-end">@l.PrixUnitaireAchat.ToString("N2") DH</td>
+                        <td class="text-end fw-semibold">@l.CalculerSousTotal().ToString("N2") DH</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

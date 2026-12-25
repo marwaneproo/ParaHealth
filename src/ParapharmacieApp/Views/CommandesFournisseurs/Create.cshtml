@@ -1,0 +1,116 @@
+@model CommandeCreateViewModel
+@{
+    ViewData["Title"] = "Nouvelle commande fournisseur";
+    var fournisseurs = ViewBag.Fournisseurs as List<Fournisseur> ?? new();
+    var produits = ViewBag.Produits as List<Produit> ?? new();
+}
+
+<div class="card-modern p-4 mx-auto" style="max-width: 920px;">
+    <h4 class="fw-bold mb-3"><i class="bi bi-truck text-teal me-2"></i>Passer une commande fournisseur</h4>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-7">
+                <label asp-for="FournisseurId" class="form-label fw-semibold"></label>
+                <select asp-for="FournisseurId" class="form-select" required>
+                    <option value="">-- Sélectionner un fournisseur --</option>
+                    @foreach (var f in fournisseurs)
+                    {
+                        <option value="@f.Id">@f.Nom (@f.Telephone)</option>
+                    }
+                </select>
+                <span asp-validation-for="FournisseurId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="DateReceptionPrevue" class="form-label fw-semibold"></label>
+                <input asp-for="DateReceptionPrevue" type="date" class="form-control" required />
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Lignes de commande</h6>
+            <button type="button" class="btn btn-sm btn-outline-teal" id="addCmdLineBtn">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter un produit
+            </button>
+        </div>
+
+        <div id="cmdLignesContainer">
+            <div class="row g-2 align-items-end mb-2 cmd-ligne">
+                <div class="col-md-5">
+                    <label class="form-label small text-muted">Produit</label>
+                    <select name="Lignes[0].ProduitId" class="form-select cmd-produit" required>
+                        <option value="" data-prix="0">-- Choisir --</option>
+                        @foreach (var p in produits)
+                        {
+                            <option value="@p.Id" data-prix="@p.PrixAchat.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                @p.Nom (Stock: @p.QuantiteStock)
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Quantité</label>
+                    <input type="number" name="Lignes[0].QuantiteCommandee" value="10" min="1" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">P.U. Achat (DH)</label>
+                    <input type="number" name="Lignes[0].PrixUnitaireAchat" step="0.01" min="0.01" class="form-control cmd-prix" required />
+                </div>
+                <div class="col-md-1 text-end">
+                    <button type="button" class="btn btn-outline-danger btn-sm remove-cmd-line"><i class="bi bi-trash"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-teal"><i class="bi bi-check-lg me-1"></i> Créer la commande</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    const cmdOptionsHtml = `@Html.Raw(string.Join("", produits.Select(p => $"<option value=\"{p.Id}\" data-prix=\"{p.PrixAchat.ToString(System.Globalization.CultureInfo.InvariantCulture)}\">{System.Net.WebUtility.HtmlEncode(p.Nom)} (Stock: {p.QuantiteStock})</option>")))`;
+
+    function reindexCmd() {
+        document.querySelectorAll('.cmd-ligne').forEach((row, i) => {
+            row.querySelector('.cmd-produit').name = `Lignes[${i}].ProduitId`;
+            row.querySelector('input[type="number"]:not(.cmd-prix)').name = `Lignes[${i}].QuantiteCommandee`;
+            row.querySelector('.cmd-prix').name = `Lignes[${i}].PrixUnitaireAchat`;
+        });
+    }
+
+    document.getElementById('addCmdLineBtn').addEventListener('click', () => {
+        const container = document.getElementById('cmdLignesContainer');
+        const idx = container.querySelectorAll('.cmd-ligne').length;
+        const div = document.createElement('div');
+        div.className = 'row g-2 align-items-end mb-2 cmd-ligne';
+        div.innerHTML = `
+            <div class="col-md-5"><select name="Lignes[${idx}].ProduitId" class="form-select cmd-produit" required><option value="" data-prix="0">-- Choisir --</option>${cmdOptionsHtml}</select></div>
+            <div class="col-md-3"><input type="number" name="Lignes[${idx}].QuantiteCommandee" value="10" min="1" class="form-control" required /></div>
+            <div class="col-md-3"><input type="number" name="Lignes[${idx}].PrixUnitaireAchat" step="0.01" min="0.01" class="form-control cmd-prix" required /></div>
+            <div class="col-md-1 text-end"><button type="button" class="btn btn-outline-danger btn-sm remove-cmd-line"><i class="bi bi-trash"></i></button></div>`;
+        container.appendChild(div);
+    });
+
+    document.getElementById('cmdLignesContainer').addEventListener('change', (e) => {
+        if (e.target.classList.contains('cmd-produit')) {
+            const opt = e.target.options[e.target.selectedIndex];
+            const prix = opt?.dataset?.prix || '';
+            e.target.closest('.cmd-ligne').querySelector('.cmd-prix').value = prix;
+        }
+    });
+
+    document.getElementById('cmdLignesContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-cmd-line');
+        if (btn && document.querySelectorAll('.cmd-ligne').length > 1) {
+            btn.closest('.cmd-ligne').remove();
+            reindexCmd();
+        }
+    });
+</script>
+}

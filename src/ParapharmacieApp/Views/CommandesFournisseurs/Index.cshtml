@@ -1,0 +1,89 @@
+@model IEnumerable<CommandeFournisseur>
+@{
+    ViewData["Title"] = "Commandes fournisseurs";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">Suivez les réapprovisionnements et réceptionnez les produits commandés.</p>
+    @if (User.IsInRole("Gerant"))
+    {
+        <a asp-action="Create" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> Nouvelle commande</a>
+    }
+</div>
+
+<div class="card-modern p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Statut</label>
+            <select name="statut" class="form-select">
+                <option value="">Tous</option>
+                <option value="EnAttente" selected="@(ViewBag.Statut == "EnAttente")">En attente</option>
+                <option value="Partielle" selected="@(ViewBag.Statut == "Partielle")">Partiellement reçue</option>
+                <option value="Recue" selected="@(ViewBag.Statut == "Recue")">Reçue</option>
+                <option value="Annulee" selected="@(ViewBag.Statut == "Annulee")">Annulée</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-teal flex-grow-1">Filtrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+    </form>
+</div>
+
+<div class="card-modern p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Fournisseur</th>
+                    <th>Date commande</th>
+                    <th>Réception prévue</th>
+                    <th class="text-end">Montant total</th>
+                    <th class="text-center">Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Reference</td>
+                        <td>@(c.Fournisseur?.Nom ?? "-")</td>
+                        <td class="small text-muted">@c.DateCommande.ToString("dd/MM/yyyy")</td>
+                        <td class="small text-muted">@c.DateReceptionPrevue.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end fw-bold">@c.MontantTotal.ToString("N2") DH</td>
+                        <td class="text-center">
+                            @switch (c.Statut)
+                            {
+                                case StatutCommandeFournisseur.EnAttente:
+                                    <span class="badge badge-soft-warning">En attente</span>
+                                    break;
+                                case StatutCommandeFournisseur.Partielle:
+                                    <span class="badge badge-soft-info">Partielle</span>
+                                    break;
+                                case StatutCommandeFournisseur.Recue:
+                                    <span class="badge badge-soft-success">Reçue</span>
+                                    break;
+                                default:
+                                    <span class="badge badge-soft-danger">Annulée</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a>
+                            @if (c.Statut is StatutCommandeFournisseur.EnAttente or StatutCommandeFournisseur.Partielle)
+                            {
+                                <a asp-action="Receptionner" asp-route-id="@c.Id" class="btn btn-sm btn-outline-teal">Réceptionner</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Aucune commande fournisseur.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

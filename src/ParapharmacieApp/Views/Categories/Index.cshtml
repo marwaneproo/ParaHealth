@@ -1,0 +1,41 @@
+@model IEnumerable<Categorie>
+@{
+    ViewData["Title"] = "Catégories de produits";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">Organisez les produits par gammes thérapeutiques et cosmétiques.</p>
+    <a asp-action="Create" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> Nouvelle catégorie</a>
+</div>
+
+<div class="card-modern p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Libellé</th>
+                    <th>Description</th>
+                    <th class="text-center">Produits</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Libelle</td>
+                        <td class="text-muted small">@c.Description</td>
+                        <td class="text-center"><span class="badge badge-soft-info">@c.Produits.Count</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-light text-primary"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Supprimer cette catégorie ?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-light text-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

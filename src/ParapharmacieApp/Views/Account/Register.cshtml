@@ -1,0 +1,70 @@
+@model RegisterClientViewModel
+@{
+    ViewData["Title"] = "Créer un compte client";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card-modern p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold mb-1">Rejoindre le programme fidélité</h2>
+                <p class="text-muted small">Créez votre compte client pour suivre vos achats et vos offres personnalisées.</p>
+            </div>
+
+            <form asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Prenom" class="form-label fw-semibold"></label>
+                        <input asp-for="Prenom" class="form-control" />
+                        <span asp-validation-for="Prenom" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Nom" class="form-label fw-semibold"></label>
+                        <input asp-for="Nom" class="form-control" />
+                        <span asp-validation-for="Nom" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Telephone" class="form-label fw-semibold"></label>
+                        <input asp-for="Telephone" class="form-control" />
+                        <span asp-validation-for="Telephone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Adresse" class="form-label fw-semibold"></label>
+                        <input asp-for="Adresse" class="form-control" />
+                        <span asp-validation-for="Adresse" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="MotDePasse" class="form-label fw-semibold"></label>
+                        <input asp-for="MotDePasse" class="form-control" />
+                        <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ConfirmationMotDePasse" class="form-label fw-semibold"></label>
+                        <input asp-for="ConfirmationMotDePasse" class="form-control" />
+                        <span asp-validation-for="ConfirmationMotDePasse" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-teal w-100 py-2 mt-4 fw-semibold">
+                    <i class="bi bi-person-check me-1"></i> Créer mon compte
+                </button>
+            </form>
+
+            <p class="text-center small text-muted mt-4 mb-0">
+                Déjà inscrit ? <a asp-action="Login" class="text-teal fw-semibold text-decoration-none">Se connecter</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

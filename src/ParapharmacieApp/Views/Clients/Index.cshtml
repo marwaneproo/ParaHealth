@@ -1,0 +1,67 @@
+@model IEnumerable<ClientInterne>
+@{
+    ViewData["Title"] = "Gestion des clients";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">Consultez les coordonnées, l'historique des achats et les points de fidélité des clients.</p>
+    <a asp-action="Create" class="btn btn-teal"><i class="bi bi-person-plus me-1"></i> Nouveau client</a>
+</div>
+
+<div class="card-modern p-3 mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-md-9">
+            <input type="text" name="recherche" value="@ViewBag.Recherche" class="form-control" placeholder="Rechercher par nom, prénom, e-mail ou téléphone..." />
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-teal flex-grow-1"><i class="bi bi-search me-1"></i> Rechercher</button>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="card-modern p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Contact</th>
+                    <th>Inscription</th>
+                    <th class="text-center">Achats</th>
+                    <th class="text-center">Points fidélité</th>
+                    <th class="text-center">Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            <a asp-action="Details" asp-route-id="@c.Id" class="text-decoration-none text-dark">@c.NomComplet</a>
+                        </td>
+                        <td class="small">
+                            <div>@c.Email</div>
+                            <div class="text-muted">@c.Telephone</div>
+                        </td>
+                        <td class="small text-muted">@c.DateInscription.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center"><span class="badge badge-soft-secondary">@c.Ventes.Count</span></td>
+                        <td class="text-center"><span class="badge badge-soft-info fw-bold">@c.PointsFidelite pts</span></td>
+                        <td class="text-center">
+                            <span class="badge @(c.EstActif ? "badge-soft-success" : "badge-soft-danger")">@(c.EstActif ? "Actif" : "Inactif")</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-light text-primary"><i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Aucun client trouvé.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

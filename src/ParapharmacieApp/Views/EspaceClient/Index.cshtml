@@ -1,0 +1,80 @@
+@model ClientEspaceViewModel
+@{
+    ViewData["Title"] = "Mon espace client";
+}
+
+<div class="card-modern p-4 mb-4 border-0 text-white" style="background: linear-gradient(120deg, #0d6e6e, #158b8b);">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-1">Bonjour, @Model.Client.Prenom !</h2>
+            <p class="mb-0 opacity-75">Bienvenue dans votre espace personnel ParaSanté.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="d-inline-block bg-white text-teal rounded-3 px-4 py-2 text-center shadow-sm">
+                <div class="small text-muted">Mes points de fidélité</div>
+                <div class="fs-2 fw-bold lh-1">@Model.Client.ConsulterPoints() <span class="fs-6">pts</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card-modern p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-teal me-2"></i>Mes derniers achats</h5>
+                <a asp-action="Historique" class="btn btn-sm btn-outline-teal">Voir tout</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Facture</th><th>Date</th><th class="text-end">Total TTC</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var v in Model.HistoriqueVentes.Take(5))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@(v.Facture?.NumeroFacture ?? $"#{v.Id}")</td>
+                                <td class="small text-muted">@v.DateVente.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end fw-bold">@v.MontantTotal.ToString("N2") DH</td>
+                                <td class="text-end">
+                                    @if (v.Facture != null)
+                                    {
+                                        <a asp-controller="Ventes" asp-action="FacturePdf" asp-route-id="@v.Id" class="btn btn-sm btn-outline-teal">
+                                            <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.HistoriqueVentes.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">Aucun achat pour le moment.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-modern p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-stars text-teal me-2"></i>Mes offres</h5>
+                <a asp-action="Fidelite" class="btn btn-sm btn-outline-teal">Découvrir</a>
+            </div>
+            @foreach (var o in Model.OffresPersonnalisees)
+            {
+                <div class="border rounded-3 p-3 mb-2" style="background:var(--teal-soft);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-teal">@o.Titre</span>
+                        <span class="badge bg-teal">-@o.PourcentageRemise:0.##%</span>
+                    </div>
+                    <div class="small text-muted mt-1">@o.Description</div>
+                </div>
+            }
+            @if (!Model.OffresPersonnalisees.Any())
+            {
+                <p class="small text-muted mb-0">Aucune offre personnalisée active actuellement. Consultez les offres du moment dans l'onglet « Points & Offres ».</p>
+            }
+        </div>
+    </div>
+</div>

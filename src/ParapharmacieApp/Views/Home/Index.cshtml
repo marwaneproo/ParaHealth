@@ -1,0 +1,167 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="kpi-label">Chiffre d'affaires (total)</div>
+                <div class="kpi-value text-teal">@Model.ChiffreAffairesTotal.ToString("N2") DH</div>
+                <div class="small text-muted">Ce mois : @Model.ChiffreAffairesMois.ToString("N2") DH</div>
+            </div>
+            <div class="kpi-icon badge-soft-info"><i class="bi bi-currency-exchange"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="kpi-label">Ventes validées</div>
+                <div class="kpi-value">@Model.NombreVentesValidees</div>
+                <div class="small text-muted">@Model.NombreClients client(s) enregistrés</div>
+            </div>
+            <div class="kpi-icon badge-soft-success"><i class="bi bi-cart-check"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="kpi-label">Alertes stock / seuil</div>
+                <div class="kpi-value @(Model.NombreProduitsAlerte > 0 ? "text-danger" : "text-success")">@Model.NombreProduitsAlerte</div>
+                <div class="small text-muted">Sur @Model.NombreProduits produits référencés</div>
+            </div>
+            <div class="kpi-icon badge-soft-danger"><i class="bi bi-exclamation-triangle"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="kpi-label">Péremption (&le; 30 j)</div>
+                <div class="kpi-value @(Model.NombreProduitsProchePeremption > 0 ? "text-warning" : "text-success")">@Model.NombreProduitsProchePeremption</div>
+                <div class="small text-muted">@Model.NombreCommandesEnAttente commande(s) en attente</div>
+            </div>
+            <div class="kpi-icon badge-soft-warning"><i class="bi bi-calendar-x"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card-modern p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-receipt me-2 text-teal"></i>Ventes récentes</h5>
+                <a asp-controller="Ventes" asp-action="Index" class="btn btn-sm btn-outline-teal">Voir tout</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Facture</th>
+                            <th>Client</th>
+                            <th>Date</th>
+                            <th class="text-end">Total TTC</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model.VentesRecentes)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@(v.Facture?.NumeroFacture ?? $"#{v.Id}")</td>
+                                <td>@(v.Client?.NomComplet ?? "Client de passage")</td>
+                                <td class="text-muted small">@v.DateVente.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end fw-semibold">@v.MontantTotal.ToString("N2") DH</td>
+                                <td class="text-end">
+                                    <a asp-controller="Ventes" asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.VentesRecentes.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">Aucune vente enregistrée.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-modern p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-exclamation-diamond me-2 text-danger"></i>Alertes de stock</h5>
+                <a asp-controller="Produits" asp-action="Alertes" class="btn btn-sm btn-outline-danger">Détails</a>
+            </div>
+            <div class="list-group list-group-flush">
+                @foreach (var p in Model.ProduitsAlerte)
+                {
+                    <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold small">@p.Nom</div>
+                            <div class="text-muted" style="font-size:0.75rem;">Réf : @p.Reference &bull; Seuil : @p.SeuilAlerte</div>
+                        </div>
+                        <span class="badge @(p.QuantiteStock == 0 ? "badge-soft-danger" : "badge-soft-warning") rounded-pill">
+                            @(p.QuantiteStock == 0 ? "Rupture (0)" : $"{p.QuantiteStock} en stock")
+                        </span>
+                    </div>
+                }
+                @if (!Model.ProduitsAlerte.Any())
+                {
+                    <div class="text-center text-success py-4"><i class="bi bi-check-circle me-1"></i>Tous les stocks sont au-dessus du seuil.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-modern p-3 p-md-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-trophy me-2 text-teal"></i>Meilleures ventes</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th class="text-center">Qté vendue</th>
+                            <th class="text-end">CA (DH)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.TopProduits)
+                        {
+                            <tr>
+                                <td>@t.NomProduit</td>
+                                <td class="text-center"><span class="badge badge-soft-info">@t.QuantiteVendue</span></td>
+                                <td class="text-end fw-semibold">@t.ChiffreAffaires.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-modern p-3 p-md-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event me-2 text-warning"></i>Produits proches de péremption</h5>
+            <div class="list-group list-group-flush">
+                @foreach (var p in Model.ProduitsProchePeremption)
+                {
+                    <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold small">@p.Nom</div>
+                            <div class="text-muted" style="font-size:0.75rem;">Lot : @(p.NumeroLot ?? "-")</div>
+                        </div>
+                        <span class="badge @(p.EstExpire() ? "badge-soft-danger" : "badge-soft-warning") rounded-pill">
+                            Exp. @p.DateExpiration.ToString("dd/MM/yyyy")
+                        </span>
+                    </div>
+                }
+                @if (!Model.ProduitsProchePeremption.Any())
+                {
+                    <div class="text-center text-muted py-4">Aucun produit proche de la date d'expiration.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,82 @@
+@model IEnumerable<Produit>
+@{
+    ViewData["Title"] = "Catalogue des produits";
+    var categories = ViewBag.Categories as List<Categorie> ?? new();
+    var selectedCat = ViewBag.CategorieId as int?;
+    var recherche = ViewBag.Recherche as string;
+    var enStockSeulement = (bool)(ViewBag.EnStockSeulement ?? false);
+}
+
+<div class="card-modern p-4 mb-4 bg-teal text-white border-0" style="background: linear-gradient(120deg, #0d6e6e, #158b8b);">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-2">Votre santé &amp; bien-être au quotidien</h2>
+            <p class="mb-0 opacity-75">Découvrez notre catalogue de soins dermo-cosmétiques, protections solaires, hygiène et compléments alimentaires.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <span class="badge bg-white text-teal fs-6 px-3 py-2">
+                <i class="bi bi-box-seam me-1"></i>@Model.Count() produit(s)
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="card-modern p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold text-muted">Rechercher</label>
+            <input type="text" name="recherche" value="@recherche" class="form-control" placeholder="Nom, référence ou mot-clé..." />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold text-muted">Catégorie</label>
+            <select name="categorieId" class="form-select">
+                <option value="">Toutes les catégories</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.Id" selected="@(selectedCat == cat.Id)">@cat.Libelle</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-teal flex-grow-1"><i class="bi bi-search me-1"></i> Filtrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3">
+    @foreach (var p in Model)
+    {
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="product-card p-3 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge badge-soft-info small">@(p.Categorie?.Libelle ?? "-")</span>
+                    @if (p.QuantiteStock > 0)
+                    {
+                        <span class="badge badge-soft-success small">En stock</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-soft-danger small">Rupture</span>
+                    }
+                </div>
+                <h6 class="fw-bold mb-1">@p.Nom</h6>
+                <div class="small text-muted mb-2">Réf : @p.Reference</div>
+                <p class="small text-muted flex-grow-1">@(p.Description.Length > 85 ? p.Description[..85] + "..." : p.Description)</p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
+                    <div class="fw-bold text-teal fs-5">@p.PrixVente.ToString("N2") DH</div>
+                    <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-teal">Détails</a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="card-modern p-5 text-center text-muted">
+                <i class="bi bi-search display-6"></i>
+                <p class="mt-2 mb-0">Aucun produit ne correspond à votre recherche.</p>
+            </div>
+        </div>
+    }
+</div>

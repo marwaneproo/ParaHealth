@@ -1,0 +1,107 @@
+@model IEnumerable<Produit>
+@{
+    ViewData["Title"] = "Gestion des produits";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">Gérez vos références, numéros de lot, prix, seuils d'alerte et dates de péremption.</p>
+    <div class="d-flex gap-2">
+        <a asp-action="Alertes" class="btn btn-outline-danger"><i class="bi bi-exclamation-triangle me-1"></i> Alertes</a>
+        <a asp-action="Create" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> Nouveau produit</a>
+    </div>
+</div>
+
+<div class="card-modern p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Recherche</label>
+            <input type="text" name="recherche" value="@ViewBag.Recherche" class="form-control" placeholder="Nom, référence, lot, code-barres..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Catégorie</label>
+            <select name="categorieId" asp-items="ViewBag.Categories" class="form-select">
+                <option value="">Toutes</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">État</label>
+            <select name="filtre" class="form-select">
+                <option value="">Tous les produits</option>
+                <option value="alerte" selected="@(ViewBag.Filtre == "alerte")">Stock bas (&le; seuil)</option>
+                <option value="rupture" selected="@(ViewBag.Filtre == "rupture")">En rupture (0)</option>
+                <option value="peremption" selected="@(ViewBag.Filtre == "peremption")">Péremption (&le; 30 j)</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-teal flex-grow-1"><i class="bi bi-search"></i></button>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="card-modern p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Référence / Lot</th>
+                    <th>Produit</th>
+                    <th>Catégorie</th>
+                    <th class="text-end">P. Achat</th>
+                    <th class="text-end">P. Vente</th>
+                    <th class="text-center">Stock / Seuil</th>
+                    <th>Expiration</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold small">@p.Reference</div>
+                            <div class="text-muted" style="font-size:0.75rem;">Lot : @(p.NumeroLot ?? "-")</div>
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@p.Id" class="fw-semibold text-decoration-none text-dark">@p.Nom</a>
+                        </td>
+                        <td><span class="badge badge-soft-info">@(p.Categorie?.Libelle ?? "-")</span></td>
+                        <td class="text-end small text-muted">@p.PrixAchat.ToString("N2") DH</td>
+                        <td class="text-end fw-semibold">@p.PrixVente.ToString("N2") DH</td>
+                        <td class="text-center">
+                            @if (p.QuantiteStock == 0)
+                            {
+                                <span class="badge badge-soft-danger">0 / @p.SeuilAlerte</span>
+                            }
+                            else if (p.EstEnRupture())
+                            {
+                                <span class="badge badge-soft-warning">@p.QuantiteStock / @p.SeuilAlerte</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-soft-success">@p.QuantiteStock / @p.SeuilAlerte</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="small @(p.EstExpire() ? "text-danger fw-bold" : p.EstProchePeremption() ? "text-warning fw-semibold" : "text-muted")">
+                                @p.DateExpiration.ToString("dd/MM/yyyy")
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-light" title="Détails"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-light text-primary" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Supprimer ce produit ?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-light text-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Aucun produit trouvé.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

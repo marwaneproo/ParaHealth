@@ -1,0 +1,48 @@
+@model Produit
+@{
+    ViewData["Title"] = $"Produit : {Model.Nom}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Retour à la liste</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-teal"><i class="bi bi-pencil me-1"></i> Modifier</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-modern p-4">
+            <span class="badge badge-soft-info mb-2">@(Model.Categorie?.Libelle ?? "-")</span>
+            <h3 class="fw-bold mb-2">@Model.Nom</h3>
+            <p class="text-muted">@Model.Description</p>
+
+            <div class="row g-3 mt-2">
+                <div class="col-sm-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Référence</div><div class="fw-bold">@Model.Reference</div></div></div>
+                <div class="col-sm-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Code-barres</div><div class="fw-bold">@(string.IsNullOrEmpty(Model.CodeBarre) ? "-" : Model.CodeBarre)</div></div></div>
+                <div class="col-sm-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Numéro de lot</div><div class="fw-bold">@(Model.NumeroLot ?? "-")</div></div></div>
+                <div class="col-sm-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Prix d'achat</div><div class="fw-bold">@Model.PrixAchat.ToString("N2") DH</div></div></div>
+                <div class="col-sm-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Prix de vente</div><div class="fw-bold text-teal">@Model.PrixVente.ToString("N2") DH</div></div></div>
+                <div class="col-sm-4"><div class="p-3 bg-light rounded"><div class="small text-muted">Date d'expiration</div><div class="fw-bold @(Model.EstExpire() ? "text-danger" : "")">@Model.DateExpiration.ToString("dd/MM/yyyy")</div></div></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3">Gestion du stock</h5>
+            <div class="text-center py-3 rounded mb-3 @(Model.EstEnRupture() ? "bg-danger bg-opacity-10" : "bg-success bg-opacity-10")">
+                <div class="display-5 fw-bold @(Model.EstEnRupture() ? "text-danger" : "text-success")">@Model.QuantiteStock</div>
+                <div class="small text-muted">unités en stock (seuil d'alerte : @Model.SeuilAlerte)</div>
+            </div>
+
+            <form asp-action="AjusterStock" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label class="form-label small fw-semibold">Ajustement (+/- unités)</label>
+                <div class="input-group">
+                    <input type="number" name="delta" value="10" class="form-control" required />
+                    <button type="submit" class="btn btn-teal">Appliquer</button>
+                </div>
+                <div class="form-text">Utilisez un nombre positif pour une entrée et négatif pour une sortie.</div>
+            </form>
+        </div>
+    </div>
+</div>

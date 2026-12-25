@@ -1,0 +1,60 @@
+@model OffreFormViewModel
+@{
+    ViewData["Title"] = "Modifier l'offre";
+    var clients = ViewBag.Clients as List<ClientInterne> ?? new();
+}
+
+<div class="card-modern p-4 mx-auto" style="max-width: 760px;">
+    <h4 class="fw-bold mb-3">Modifier l'offre de fidélité</h4>
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Offre.Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Offre.Titre" class="form-label fw-semibold"></label>
+                <input asp-for="Offre.Titre" class="form-control" />
+                <span asp-validation-for="Offre.Titre" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Offre.PourcentageRemise" class="form-label fw-semibold"></label>
+                <input asp-for="Offre.PourcentageRemise" type="number" step="0.5" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label asp-for="Offre.Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Offre.Description" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Offre.PointsRequis" class="form-label fw-semibold"></label>
+                <input asp-for="Offre.PointsRequis" type="number" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Offre.DateDebut" class="form-label fw-semibold"></label>
+                <input asp-for="Offre.DateDebut" type="date" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Offre.DateFin" class="form-label fw-semibold"></label>
+                <input asp-for="Offre.DateFin" type="date" class="form-control" />
+                <span asp-validation-for="Offre.DateFin" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold">Clients bénéficiaires</label>
+                <div class="border rounded p-2" style="max-height:180px;overflow-y:auto;">
+                    @foreach (var c in clients)
+                    {
+                        var isChecked = Model.SelectedClientIds.Contains(c.Id);
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="SelectedClientIds" value="@c.Id" id="cli_@c.Id" checked="@isChecked" />
+                            <label class="form-check-label small" for="cli_@c.Id">@c.NomComplet — <span class="text-muted">@c.PointsFidelite pts</span></label>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-teal">Mettre à jour</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

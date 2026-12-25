@@ -1,0 +1,57 @@
+@model ClientEspaceViewModel
+@{
+    ViewData["Title"] = "Mes points de fidélité & offres";
+}
+
+<div class="card-modern p-4 mb-4 text-center" style="background:var(--teal-soft);">
+    <div class="small text-muted fw-semibold text-uppercase">Votre solde actuel</div>
+    <div class="display-4 fw-bold text-teal">@Model.Client.PointsFidelite points</div>
+    <p class="small text-muted mb-0">Cumulez 1 point de fidélité pour chaque tranche de 10 DH d'achats en magasin.</p>
+</div>
+
+<h4 class="fw-bold mb-3">Mes offres personnalisées</h4>
+<div class="row g-3 mb-4">
+    @foreach (var o in Model.OffresPersonnalisees)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card-modern p-4 h-100 border-teal">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge badge-soft-success">Attribuée</span>
+                    <span class="badge bg-teal fs-6">-@o.PourcentageRemise:0.##%</span>
+                </div>
+                <h5 class="fw-bold">@o.Titre</h5>
+                <p class="small text-muted">@o.Description</p>
+                <div class="small text-muted">Valable jusqu'au <strong>@o.DateFin.ToString("dd/MM/yyyy")</strong></div>
+            </div>
+        </div>
+    }
+    @if (!Model.OffresPersonnalisees.Any())
+    {
+        <div class="col-12"><p class="text-muted">Aucune offre personnalisée ne vous est attribuée pour l'instant.</p></div>
+    }
+</div>
+
+<h4 class="fw-bold mb-3">Autres offres en cours</h4>
+<div class="row g-3">
+    @foreach (var o in Model.AutresOffresActives)
+    {
+        var eligible = Model.Client.PointsFidelite >= o.PointsRequis;
+        <div class="col-md-6 col-lg-4">
+            <div class="card-modern p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge @(eligible ? "badge-soft-info" : "badge-soft-secondary")">
+                        @(eligible ? "Éligible !" : $"{o.PointsRequis} pts requis")
+                    </span>
+                    <span class="badge bg-dark fs-6">-@o.PourcentageRemise:0.##%</span>
+                </div>
+                <h5 class="fw-bold">@o.Titre</h5>
+                <p class="small text-muted">@o.Description</p>
+                <div class="small text-muted">Valable jusqu'au @o.DateFin.ToString("dd/MM/yyyy")</div>
+            </div>
+        </div>
+    }
+    @if (!Model.AutresOffresActives.Any())
+    {
+        <div class="col-12"><p class="text-muted">Aucune autre offre active pour le moment.</p></div>
+    }
+</div>

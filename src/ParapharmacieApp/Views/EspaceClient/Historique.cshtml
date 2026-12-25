@@ -1,0 +1,51 @@
+@model ClientEspaceViewModel
+@{
+    ViewData["Title"] = "Historique de mes achats";
+}
+
+<h3 class="fw-bold mb-3"><i class="bi bi-clock-history text-teal me-2"></i>Historique de mes achats</h3>
+
+<div class="card-modern p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>N° Facture</th>
+                    <th>Date</th>
+                    <th>Produits</th>
+                    <th class="text-end">Total TTC</th>
+                    <th class="text-center">Statut</th>
+                    <th class="text-end">Facture</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model.HistoriqueVentes)
+                {
+                    <tr>
+                        <td class="fw-semibold">@(v.Facture?.NumeroFacture ?? $"#{v.Id}")</td>
+                        <td class="small text-muted">@v.DateVente.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="small">
+                            @string.Join(", ", v.LignesVente.Select(l => $"{l.Quantite}x {l.Produit?.Nom}"))
+                        </td>
+                        <td class="text-end fw-bold">@v.MontantTotal.ToString("N2") DH</td>
+                        <td class="text-center">
+                            <span class="badge @(v.Statut == StatutVente.Validee ? "badge-soft-success" : "badge-soft-warning")">@v.Statut</span>
+                        </td>
+                        <td class="text-end">
+                            @if (v.Facture != null)
+                            {
+                                <a asp-controller="Ventes" asp-action="FacturePdf" asp-route-id="@v.Id" class="btn btn-sm btn-outline-teal">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.HistoriqueVentes.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Vous n'avez pas encore effectué d'achat.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

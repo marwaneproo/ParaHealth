@@ -1,0 +1,39 @@
+@model IEnumerable<OffreFidelite>
+@{
+    ViewData["Title"] = "Programme fidélité & offres";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">Créez des offres promotionnelles personnalisées et attribuez-les aux clients fidèles.</p>
+    <a asp-action="Create" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> Nouvelle offre</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var o in Model)
+    {
+        var active = o.EstValide(today);
+        <div class="col-md-6 col-xl-4">
+            <div class="card-modern p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge @(active ? "badge-soft-success" : "badge-soft-secondary")">@(active ? "Active" : "Expirée / Inactive")</span>
+                    <span class="badge bg-teal fs-6">-@o.PourcentageRemise:0.##%</span>
+                </div>
+                <h5 class="fw-bold mb-1">@o.Titre</h5>
+                <p class="small text-muted flex-grow-1">@o.Description</p>
+                <div class="small text-muted mb-3">
+                    <div><i class="bi bi-stars me-1 text-teal"></i><strong>@o.PointsRequis</strong> points requis</div>
+                    <div><i class="bi bi-calendar3 me-1 text-teal"></i>Du @o.DateDebut.ToString("dd/MM/yyyy") au @o.DateFin.ToString("dd/MM/yyyy")</div>
+                    <div><i class="bi bi-people me-1 text-teal"></i>@o.Clients.Count client(s) bénéficiaire(s)</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@o.Id" class="btn btn-sm btn-outline-teal flex-grow-1"><i class="bi bi-pencil me-1"></i> Modifier</a>
+                    <form asp-action="Delete" asp-route-id="@o.Id" method="post" onsubmit="return confirm('Supprimer cette offre ?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
