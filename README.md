@@ -1,6 +1,7 @@
 # ParaSanté — Système de Gestion d'une Parapharmacie
 
 Application web complète développée en **ASP.NET Core MVC (.NET 10)**, **Entity Framework Core (Code First)** et **Microsoft SQL Server**, conçue fidèlement à partir du Cahier des Charges, du Diagramme de Cas d'Utilisation et du Diagramme de Classes UML.
+[![Architecture diagram ](https://gitdiagram.com/marwaneproo/parahealth/diagram.png)](https://gitdiagram.com/marwaneproo/parahealth?utm_source=readme&utm_medium=picture)
 
 ## Prérequis
 
