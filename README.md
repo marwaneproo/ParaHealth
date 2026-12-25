@@ -4,7 +4,7 @@ Application web complète développée en **ASP.NET Core MVC (.NET 10)**, **Enti
 [![Architecture diagram ](https://gitdiagram.com/marwaneproo/parahealth/diagram.png)](https://gitdiagram.com/marwaneproo/parahealth?utm_source=readme&utm_medium=picture)
 
 
-![Architecture ParaHealth](./Architecture/parasante_architecture_a_z-details.png)
+![Architecture ParaHealth](./Architecture/parasante_architecture_a_z-details.jpg)
 
 ## Prérequis
 
